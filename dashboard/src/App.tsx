@@ -29,7 +29,9 @@ export function App() {
     };
   }, []);
 
-  const hasInProgress = claims.some((claim) => claim.status === "in_progress");
+  const hasActiveWork = claims.some(
+    (claim) => claim.status === "waiting" || claim.status === "in_progress",
+  );
 
   const refreshClaims = useCallback(() => {
     void fetchClaims()
@@ -43,12 +45,16 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!hasInProgress) return;
-    const timer = window.setInterval(refreshClaims, 2000);
+    if (!hasActiveWork) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refreshClaims();
+      }
+    }, 2000);
     return () => {
       window.clearInterval(timer);
     };
-  }, [hasInProgress, refreshClaims]);
+  }, [hasActiveWork, refreshClaims]);
 
   return (
     <div className="app-shell">

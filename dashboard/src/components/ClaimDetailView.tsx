@@ -270,15 +270,20 @@ export function ClaimDetailView({
     };
   }, [claimId]);
 
-  const isInProgress = claim?.status === "in_progress";
+  const isActive =
+    claim?.status === "waiting" || claim?.status === "in_progress";
 
   useEffect(() => {
-    if (!isInProgress) return;
+    if (!isActive) return;
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
       void fetchClaimDetail(claimId)
         .then((updated) => {
           setClaim(updated);
-          if (updated.status !== "in_progress") {
+          if (
+            updated.status !== "waiting" &&
+            updated.status !== "in_progress"
+          ) {
             onClaimUpdated();
           }
         })
@@ -289,7 +294,7 @@ export function ClaimDetailView({
     return () => {
       window.clearInterval(timer);
     };
-  }, [claimId, isInProgress, onClaimUpdated]);
+  }, [claimId, isActive, onClaimUpdated]);
 
   const handleSignOff = () => {
     if (!claim || !selectedHandler) return;
