@@ -163,15 +163,6 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function fetchHealth(): Promise<boolean> {
-  try {
-    const response = await fetch("/api/health");
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
 export async function fetchClaims(): Promise<ClaimSummary[]> {
   return fetchJson<ClaimSummary[]>("/api/claims");
 }

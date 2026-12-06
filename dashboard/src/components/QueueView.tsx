@@ -80,6 +80,7 @@ export function QueueView({
                 <th>Summary</th>
                 <th>Type</th>
                 <th>Claimed</th>
+                <th>Submitted</th>
                 <th>Status</th>
                 <th>Decision</th>
                 <th>Payout</th>
@@ -102,6 +103,7 @@ export function QueueView({
                   <td>{claim.summary}</td>
                   <td className="muted">{formatClaimType(claim.claim_type)}</td>
                   <td className="mono">{formatMoney(claim.amount_claimed)}</td>
+                  <td className="mono muted">{claim.submitted_on}</td>
                   <td>
                     <span className={`status-pill status-${claim.status}`}>
                       {formatStatus(claim.status)}

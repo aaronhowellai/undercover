@@ -25,16 +25,18 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-[data-theme="dark"] {
-  --bg-page: #000000;
-  --bg-surface: #181818;
-  --bg-surface-hover: #212121;
-  --ink: #ffffff;
-  --ink-muted: #afafaf;
-  --primary-bg: #ffffff;
-  --primary-ink: #000000;
-  --accent-amber-text: #fae598;
-  --accent-green-text: #9fddb1;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #000000;
+    --bg-surface: #181818;
+    --bg-surface-hover: #212121;
+    --ink: #ffffff;
+    --ink-muted: #afafaf;
+    --primary-bg: #ffffff;
+    --primary-ink: #000000;
+    --accent-amber-text: #fae598;
+    --accent-green-text: #9fddb1;
+  }
 }
 
 *,
@@ -101,23 +103,10 @@ select {
   margin-bottom: 36px;
 }
 
-.brand-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .brand-name {
   font-size: 1.15rem;
   font-weight: 500;
   letter-spacing: -0.02em;
-}
-
-.brand-tagline {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 0.9rem;
-  color: var(--ink-muted);
 }
 
 .nav-group {
@@ -152,13 +141,6 @@ select {
 .pill-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.health-label {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  padding: 0 8px;
 }
 
 .page-header {

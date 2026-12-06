@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchClaims, fetchHealth, type ClaimSummary } from "./api";
+import { fetchClaims, type ClaimSummary } from "./api";
 import { ClaimDetailView } from "./components/ClaimDetailView";
 import { InstructionsView } from "./components/InstructionsView";
 import { QueueView, type StatusFilter } from "./components/QueueView";
@@ -7,23 +7,14 @@ import { QueueView, type StatusFilter } from "./components/QueueView";
 type ActiveTab = "queue" | "detail" | "instructions";
 
 export function App() {
-  const [backendStatus, setBackendStatus] = useState("checking");
   const [claims, setClaims] = useState<ClaimSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [tab, setTab] = useState<ActiveTab>("queue");
   const [selectedClaimId, setSelectedClaimId] = useState<string | null>(null);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   useEffect(() => {
     let active = true;
-    void fetchHealth().then((ok) => {
-      if (active) setBackendStatus(ok ? "up" : "down");
-    });
     void fetchClaims()
       .then((data) => {
         if (!active) return;
@@ -62,10 +53,7 @@ export function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand-group">
-          <span className="brand-name">UnderCover</span>
-          <span className="brand-tagline">Travel insurance claims desk</span>
-        </div>
+        <span className="brand-name">UnderCover</span>
 
         <nav className="nav-group" aria-label="Main navigation">
           <button
@@ -86,16 +74,6 @@ export function App() {
           >
             Agent instructions
           </button>
-          <button
-            type="button"
-            className="pill-btn"
-            onClick={() => {
-              setTheme((prev) => (prev === "light" ? "dark" : "light"));
-            }}
-          >
-            {theme === "light" ? "Dark mode" : "Light mode"}
-          </button>
-          <span className="health-label">Backend: {backendStatus}</span>
         </nav>
       </header>
 

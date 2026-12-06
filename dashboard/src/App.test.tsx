@@ -40,13 +40,10 @@ const SAMPLE_CLAIMS: ClaimSummary[] = [
   },
 ];
 
-function mockFetch(claims: ClaimSummary[] = SAMPLE_CLAIMS, healthOk = true) {
+function mockFetch(claims: ClaimSummary[] = SAMPLE_CLAIMS) {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: string) => {
-      if (input === "/api/health") {
-        return Promise.resolve({ ok: healthOk });
-      }
       if (input === "/api/claims") {
         return Promise.resolve({
           ok: true,
@@ -84,13 +81,14 @@ describe("App", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders the queue, status counts, and filters claims", async () => {
+  it("renders the queue, submitted dates, and filters claims", async () => {
     mockFetch();
     render(<App />);
 
-    expect(await screen.findByText("Backend: up")).toBeTruthy();
     expect(await screen.findByText("CLM-1001")).toBeTruthy();
     expect(screen.getByText("$420.00")).toBeTruthy();
+    expect(screen.getByText("2026-06-24")).toBeTruthy();
+    expect(screen.getByText("2026-06-25")).toBeTruthy();
     expect(screen.getAllByText("$1,450.00")).toHaveLength(2);
 
     fireEvent.click(
@@ -111,18 +109,6 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Claims queue" })).toBeTruthy();
   });
 
-  it("toggles between light and dark themes", async () => {
-    mockFetch();
-    render(<App />);
-    await screen.findByText("CLM-1001");
-
-    expect(document.documentElement.dataset.theme).toBe("light");
-    fireEvent.click(screen.getByRole("button", { name: "Dark mode" }));
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    fireEvent.click(screen.getByRole("button", { name: "Light mode" }));
-    expect(document.documentElement.dataset.theme).toBe("light");
-  });
-
   it("shows error state when backend is down", async () => {
     vi.stubGlobal(
       "fetch",
@@ -130,7 +116,6 @@ describe("App", () => {
     );
     render(<App />);
 
-    expect(await screen.findByText("Backend: down")).toBeTruthy();
     expect(
       await screen.findByText("Could not load claims from the backend."),
     ).toBeTruthy();
