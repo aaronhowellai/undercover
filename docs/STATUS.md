@@ -11,5 +11,6 @@ The UnderCover claims pilot is complete:
 
 - `npm run dev` — start the backend and dashboard
 - `npm run check` — run all Python, TypeScript, and Playwright checks
+- `uv run -m backend.seed` — rebuild the database from `data/`, putting every claim back in the queue
 - `uv run -m agent` — work every waiting claim in queue order
 - `uv run -m agent CLM-1001` — work a single claim

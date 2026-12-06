@@ -228,6 +228,27 @@ def init_db() -> None:
         _seed_claims(conn)
 
 
+def reset_db() -> int:
+    """Rebuild all tables from data/, putting every claim back to waiting."""
+    with connect() as conn:
+        conn.executescript(SCHEMA_SQL)
+        for table in (
+            "claim_steps",
+            "claims",
+            "policies",
+            "customers",
+            "plans",
+            "handlers",
+            "settings",
+        ):
+            conn.execute(f"DELETE FROM {table}")  # noqa: S608
+        _seed_settings(conn)
+        _seed_reference_tables(conn)
+        _seed_claims(conn)
+        row = conn.execute("SELECT COUNT(*) AS total FROM claims").fetchone()
+    return int(row["total"])
+
+
 def _row_to_claim_summary(row: sqlite3.Row) -> ClaimSummary:
     return ClaimSummary(
         claim_id=row["claim_id"],
