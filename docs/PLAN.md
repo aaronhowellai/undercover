@@ -167,6 +167,6 @@ This plan delivers the UnderCover Travel Insurance claims pilot described in `do
 - Driving the E2E sign-off test through the real backend API and browser UI verifies the full stack—including the $1,000 payment block—without calling a live LLM or leaving mutated state behind.
 
 ### Success criteria
-- [ ] `npm run check` passes completely (Python `ruff format --check`, `ruff check`, `pyright`, `pytest` >= 80%; TypeScript `prettier`, `eslint`, `tsc`, `vitest` >= 80%; Playwright `e2e` tests).
-- [ ] Playwright MCP browser check verifies queue, claim detail, sign-off, and instructions pages in both light and dark modes with zero console or network errors.
-- [ ] `docs/STATUS.md` accurately documents the pilot architecture and all commands, including `uv run -m agent` and `uv run -m agent CLM-1001`.
+- [x] `npm run check` passes completely (Python `ruff format --check`, `ruff check`, `pyright`, `pytest` >= 80%; TypeScript `prettier`, `eslint`, `tsc`, `vitest` >= 80%; Playwright `e2e` tests).
+- [x] Playwright MCP browser check verifies queue, claim detail, sign-off, and instructions pages in both light and dark modes with zero console or network errors.
+- [x] `docs/STATUS.md` accurately documents the pilot architecture and all commands, including `uv run -m agent` and `uv run -m agent CLM-1001`.
