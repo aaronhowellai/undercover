@@ -20,6 +20,7 @@
   --accent-red-ink: #ffffff;
   --radius-card: 8px;
   --radius-pill: 9999px;
+  --nav-height: 36px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Newsreader", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -97,16 +98,18 @@ select {
 .topbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 36px;
 }
 
 .brand-name {
-  font-size: 1.15rem;
+  font-size: calc(var(--nav-height) * 1.18);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+  text-box: trim-both cap alphabetic;
 }
 
 .nav-group {
@@ -119,7 +122,10 @@ select {
 .pill-btn {
   border: none;
   border-radius: var(--radius-pill);
-  padding: 8px 16px;
+  height: var(--nav-height);
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
