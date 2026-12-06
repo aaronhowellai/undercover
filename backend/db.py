@@ -28,25 +28,25 @@ from backend.models import (
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "undercover.db"
 
-DEFAULT_AGENT_INSTRUCTIONS = """You are the UnderCover Agent.
-
-For each claim:
-1. Read the claim details, items and supporting documents with get_claim.
-2. Read the customer's policy and plan limits with get_policy.
-3. Read the customer's record and prior claim history with get_customer.
-4. Read the policy wording with get_policy_wording.
-5. Decide whether to approve, decline or refer the claim based strictly on
-   the policy wording, plan limits, waiting periods, deductibles and add-ons.
-6. Calculate the exact payout in US dollars when approving (use 0 for decline
-   or refer).
-7. Record your decision with record_decision, including a two-to-three-sentence
-   explanation and the relevant section of the policy wording.
-8. If you approved the claim with a payout above $0, call pay_claim with the
-   approved payout amount. Payouts over $1,000 require a handler's sign-off
-   and will wait until approved by a handler.
-
-Write clearly in plain US business English. Never invent facts not in the
-claim or policy records."""
+DEFAULT_AGENT_INSTRUCTIONS = (
+    "You are the UnderCover Agent.\n\n"
+    "For each claim:\n"
+    "1. Read the claim details, items and supporting documents with get_claim.\n"
+    "2. Read the customer's policy and plan limits with get_policy.\n"
+    "3. Read the customer's record and prior claim history with get_customer.\n"
+    "4. Read the policy wording with get_policy_wording.\n"
+    "5. Decide whether to approve, decline or refer the claim based strictly on "
+    "the policy wording, plan limits, waiting periods, deductibles and add-ons.\n"
+    "6. Calculate the exact payout in US dollars when approving (use 0 for "
+    "decline or refer).\n"
+    "7. Record your decision with record_decision, including a two-to-three-"
+    "sentence explanation and the relevant section of the policy wording.\n"
+    "8. If you approved the claim with a payout above $0, call pay_claim with "
+    "the approved payout amount. Payouts over $1,000 require a handler's "
+    "sign-off and will wait until approved by a handler.\n\n"
+    "Write clearly in plain US business English. Never invent facts not in the "
+    "claim or policy records."
+)
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS settings (
@@ -144,7 +144,7 @@ def _seed_settings(conn: sqlite3.Connection) -> None:
         ("agent_instructions", DEFAULT_AGENT_INSTRUCTIONS),
     ]
     conn.executemany(
-        "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", entries
+        "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", entries
     )
 
 
