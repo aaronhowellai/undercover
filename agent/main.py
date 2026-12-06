@@ -17,7 +17,17 @@ load_dotenv(override=True)
 BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
+HTTP_CLIENT_ERROR_MIN = 400
+HTTP_CLIENT_ERROR_MAX = 500
 HTTP_FORBIDDEN = 403
+
+
+def _tool_json(response: httpx.Response) -> str:
+    if HTTP_CLIENT_ERROR_MIN <= response.status_code < HTTP_CLIENT_ERROR_MAX:
+        detail = response.json().get("detail", response.text)
+        return f"Error {response.status_code}: {detail}"
+    response.raise_for_status()
+    return json.dumps(response.json())
 
 
 def backend() -> httpx.Client:
@@ -42,8 +52,7 @@ def _make_tools(active_claim_id: str) -> list[BaseTool]:
         _log_step(active_claim_id, "tool", f"Reading claim {claim_id}")
         with backend() as client:
             response = client.get(f"/api/claims/{claim_id}")
-        response.raise_for_status()
-        return json.dumps(response.json())
+        return _tool_json(response)
 
     @tool
     def get_policy(policy_id: str) -> str:
@@ -51,8 +60,7 @@ def _make_tools(active_claim_id: str) -> list[BaseTool]:
         _log_step(active_claim_id, "tool", f"Checking policy {policy_id}")
         with backend() as client:
             response = client.get(f"/api/policies/{policy_id}")
-        response.raise_for_status()
-        return json.dumps(response.json())
+        return _tool_json(response)
 
     @tool
     def get_customer(customer_id: str) -> str:
@@ -60,8 +68,7 @@ def _make_tools(active_claim_id: str) -> list[BaseTool]:
         _log_step(active_claim_id, "tool", f"Checking customer {customer_id} history")
         with backend() as client:
             response = client.get(f"/api/customers/{customer_id}")
-        response.raise_for_status()
-        return json.dumps(response.json())
+        return _tool_json(response)
 
     @tool
     def get_policy_wording() -> str:
@@ -91,8 +98,7 @@ def _make_tools(active_claim_id: str) -> list[BaseTool]:
                     "policy_section": policy_section,
                 },
             )
-        response.raise_for_status()
-        return json.dumps(response.json())
+        return _tool_json(response)
 
     @tool
     def pay_claim(claim_id: str, amount: float) -> str:
@@ -104,8 +110,7 @@ def _make_tools(active_claim_id: str) -> list[BaseTool]:
             )
         if response.status_code == HTTP_FORBIDDEN:
             return "Payment blocked: payouts over $1,000 require handler sign-off."
-        response.raise_for_status()
-        return json.dumps(response.json())
+        return _tool_json(response)
 
     return [
         get_claim,

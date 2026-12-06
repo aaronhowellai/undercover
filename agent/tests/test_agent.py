@@ -165,6 +165,27 @@ def test_cli_single_queue_and_help(
     assert cli.main(["CLM-1001", "EXTRA"]) == 2
 
 
+def test_run_recovers_from_guessed_policy_id_404(api_client: TestClient) -> None:
+    replies = [
+        AIMessage(
+            content="",
+            tool_calls=[
+                {"name": "get_claim", "args": {"claim_id": "CLM-1001"}, "id": "1"},
+                {"name": "get_policy", "args": {"policy_id": "POL-1001"}, "id": "2"},
+            ],
+        ),
+        AIMessage(
+            content="",
+            tool_calls=[
+                {"name": "get_policy", "args": {"policy_id": "POL-2001"}, "id": "3"},
+            ],
+        ),
+        AIMessage(content="Recovered after 404 and checked POL-2001."),
+    ]
+    reply = main.run("CLM-1001", "thread-404", StubModel(messages=iter(replies)))
+    assert "POL-2001" in reply
+
+
 def test_model_name(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
