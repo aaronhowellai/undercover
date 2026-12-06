@@ -42,12 +42,7 @@ export function QueueView({
   return (
     <section aria-label="Claims queue">
       <div className="page-header">
-        <div>
-          <h1>Claims queue</h1>
-          <p className="page-subtitle">
-            Review incoming travel insurance claims and agent decisions.
-          </p>
-        </div>
+        <h1>Claims queue</h1>
       </div>
 
       <div className="summary-grid" role="group" aria-label="Filter by status">
