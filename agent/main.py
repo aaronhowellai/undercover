@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 from typing import Literal
 
 import httpx
@@ -10,6 +11,7 @@ from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool, tool
 from langchain_openai import ChatOpenAI
+from openai import RateLimitError
 from pydantic import SecretStr
 
 load_dotenv(override=True)
@@ -20,6 +22,25 @@ DEFAULT_MODEL = "openai/gpt-6-luna"
 HTTP_CLIENT_ERROR_MIN = 400
 HTTP_CLIENT_ERROR_MAX = 500
 HTTP_FORBIDDEN = 403
+MAX_RATE_LIMIT_RETRIES = 5
+DEFAULT_RATE_LIMIT_WAIT = 20.0
+MAX_RATE_LIMIT_WAIT = 65.0
+
+
+def _retry_delay(exc: RateLimitError) -> float:
+    body = exc.body if isinstance(exc.body, dict) else {}
+    error = body.get("error", {}) if isinstance(body.get("error"), dict) else {}
+    metadata = (
+        error.get("metadata", {}) if isinstance(error.get("metadata"), dict) else {}
+    )
+    headers = (
+        metadata.get("headers", {}) if isinstance(metadata.get("headers"), dict) else {}
+    )
+    reset_raw = headers.get("X-RateLimit-Reset")
+    if reset_raw is not None:
+        wait = (float(reset_raw) / 1000.0) - time.time() + 1.0
+        return max(1.0, min(wait, MAX_RATE_LIMIT_WAIT))
+    return DEFAULT_RATE_LIMIT_WAIT
 
 
 def _tool_json(response: httpx.Response) -> str:
@@ -148,12 +169,26 @@ def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
         tools=_make_tools(claim_id),
         system_prompt=system_prompt,
     )
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": f"Review and decide {claim_id}."}]},
-        config={"configurable": {"thread_id": thread_id}},
-    )
-    _log_step(claim_id, "complete", "Finished claim review")
-    return str(result["messages"][-1].text)
+    for attempt in range(MAX_RATE_LIMIT_RETRIES):
+        try:
+            result = agent.invoke(
+                {
+                    "messages": [
+                        {"role": "user", "content": f"Review and decide {claim_id}."}
+                    ]
+                },
+                config={"configurable": {"thread_id": thread_id}},
+            )
+            _log_step(claim_id, "complete", "Finished claim review")
+            return str(result["messages"][-1].text)
+        except RateLimitError as exc:
+            if attempt == MAX_RATE_LIMIT_RETRIES - 1:
+                raise
+            delay = _retry_delay(exc)
+            _log_step(claim_id, "rate_limit", f"Rate limited; retrying in {delay:.0f}s")
+            print(f"{claim_id}: rate limited, waiting {delay:.0f}s...")
+            time.sleep(delay)
+    raise RuntimeError("Rate limit retry loop exited unexpectedly")
 
 
 def run_queue(llm: BaseChatModel | None = None) -> list[str]:
@@ -164,6 +199,7 @@ def run_queue(llm: BaseChatModel | None = None) -> list[str]:
     waiting = [c["claim_id"] for c in response.json() if c["status"] == "waiting"]
     processed: list[str] = []
     for claim_id in waiting:
-        run(claim_id, f"thread-{claim_id}", llm=llm)
+        reply = run(claim_id, f"thread-{claim_id}", llm=llm)
+        print(f"{claim_id}: {reply}")
         processed.append(claim_id)
     return processed

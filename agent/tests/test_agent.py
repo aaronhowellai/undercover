@@ -1,9 +1,11 @@
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
+from openai import RateLimitError
 
 from agent import __main__ as cli
 from agent import main
@@ -184,6 +186,37 @@ def test_run_recovers_from_guessed_policy_id_404(api_client: TestClient) -> None
     ]
     reply = main.run("CLM-1001", "thread-404", StubModel(messages=iter(replies)))
     assert "POL-2001" in reply
+
+
+def test_run_retries_after_rate_limit(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    slept: list[float] = []
+    monkeypatch.setattr(main.time, "sleep", slept.append)
+
+    class FlakyModel(StubModel):
+        failed: bool = False
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            if not self.failed:
+                self.failed = True
+                res = MagicMock(status_code=429, headers={})
+                raise RateLimitError(
+                    "Rate limit exceeded",
+                    response=res,
+                    body={"error": {"metadata": {"headers": {}}}},
+                )
+            return super()._generate(
+                messages, stop=stop, run_manager=run_manager, **kwargs
+            )
+
+    replies = [AIMessage(content="Finished after retry.")]
+    reply = main.run("CLM-1001", "thread-429", FlakyModel(messages=iter(replies)))
+    assert reply == "Finished after retry."
+    assert slept == [main.DEFAULT_RATE_LIMIT_WAIT]
+
+    claim = api_client.get("/api/claims/CLM-1001").json()
+    assert any(step["step_type"] == "rate_limit" for step in claim["steps"])
 
 
 def test_model_name(monkeypatch: pytest.MonkeyPatch) -> None:
