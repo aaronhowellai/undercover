@@ -68,7 +68,18 @@ export function QueueView({
         {visible.length === 0 ? (
           <p className="muted">No claims match this status.</p>
         ) : (
-          <table className="claims-table">
+          <table className="claims-table queue-table">
+            <colgroup>
+              <col className="col-claim" />
+              <col className="col-customer" />
+              <col className="col-summary" />
+              <col className="col-type" />
+              <col className="col-money" />
+              <col className="col-date" />
+              <col className="col-status" />
+              <col className="col-decision" />
+              <col className="col-money" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Claim</th>
@@ -97,7 +108,9 @@ export function QueueView({
                     </button>
                   </td>
                   <td className="customer-cell">{claim.customer_name}</td>
-                  <td>{claim.summary}</td>
+                  <td className="summary-cell" title={claim.summary}>
+                    {claim.summary}
+                  </td>
                   <td className="muted">{formatClaimType(claim.claim_type)}</td>
                   <td className="mono">{formatMoney(claim.amount_claimed)}</td>
                   <td className="mono muted">{claim.submitted_on}</td>

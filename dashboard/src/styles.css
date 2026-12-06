@@ -204,6 +204,7 @@ select {
 
 .summary-count {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.6rem;
   font-weight: 500;
   line-height: 1.1;
@@ -225,6 +226,43 @@ select {
   text-align: left;
 }
 
+.queue-table {
+  table-layout: fixed;
+  min-width: 1220px;
+}
+
+.col-claim {
+  width: 105px;
+}
+
+.col-customer {
+  width: 165px;
+}
+
+.col-summary {
+  width: auto;
+}
+
+.col-type {
+  width: 155px;
+}
+
+.col-money {
+  width: 115px;
+}
+
+.col-date {
+  width: 118px;
+}
+
+.col-status {
+  width: 170px;
+}
+
+.col-decision {
+  width: 96px;
+}
+
 .claims-table th {
   font-size: 0.78rem;
   font-weight: 500;
@@ -244,6 +282,13 @@ select {
   white-space: nowrap;
 }
 
+.claims-table td.customer-cell,
+.claims-table td.summary-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .claims-table tbody tr {
   border-radius: var(--radius-card);
   transition: background-color 0.12s ease;
@@ -255,6 +300,7 @@ select {
 
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
 }
 
