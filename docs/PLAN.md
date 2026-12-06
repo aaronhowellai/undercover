@@ -97,10 +97,10 @@ This plan delivers the UnderCover Travel Insurance claims pilot described in `do
 - Injecting `llm: BaseChatModel | None = None` keeps unit tests fast, deterministic, and completely free of live model calls per `docs/PROCESS.md`.
 
 ### Success criteria
-- [ ] `uv run pytest agent/` passes with >= 80% coverage across `agent/` using only a stub model.
-- [ ] `uv run ruff format --check && uv run ruff check && pyright` pass with zero errors.
-- [ ] `uv run -m agent --help` (or invalid usage check) and mocked CLI tests confirm both `uv run -m agent` (queue order) and `uv run -m agent CLM-1001` (single claim) work cleanly.
-- [ ] Stub-model test confirms an approved claim <= $1,000 is decided and paid, an approved claim > $1,000 stays `waiting_for_sign_off` with `paid: false`, and step logs are recorded in SQLite.
+- [x] `uv run pytest agent/` passes with >= 80% coverage across `agent/` using only a stub model.
+- [x] `uv run ruff format --check && uv run ruff check && pyright` pass with zero errors.
+- [x] `uv run -m agent --help` (or invalid usage check) and mocked CLI tests confirm both `uv run -m agent` (queue order) and `uv run -m agent CLM-1001` (single claim) work cleanly.
+- [x] Stub-model test confirms an approved claim <= $1,000 is decided and paid, an approved claim > $1,000 stays `waiting_for_sign_off` with `paid: false`, and step logs are recorded in SQLite.
 
 ---
 
