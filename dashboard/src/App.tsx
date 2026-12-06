@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchClaims, fetchHealth, type ClaimSummary } from "./api";
+import { ClaimDetailView } from "./components/ClaimDetailView";
+import { InstructionsView } from "./components/InstructionsView";
 import { QueueView, type StatusFilter } from "./components/QueueView";
 
 type ActiveTab = "queue" | "detail" | "instructions";
@@ -38,22 +40,24 @@ export function App() {
 
   const hasInProgress = claims.some((claim) => claim.status === "in_progress");
 
+  const refreshClaims = useCallback(() => {
+    void fetchClaims()
+      .then((data) => {
+        setClaims(data);
+        setError(null);
+      })
+      .catch(() => {
+        setError("Could not load claims from the backend.");
+      });
+  }, []);
+
   useEffect(() => {
     if (!hasInProgress) return;
-    const timer = window.setInterval(() => {
-      void fetchClaims()
-        .then((data) => {
-          setClaims(data);
-          setError(null);
-        })
-        .catch(() => {
-          setError("Could not load claims from the backend.");
-        });
-    }, 2000);
+    const timer = window.setInterval(refreshClaims, 2000);
     return () => {
       window.clearInterval(timer);
     };
-  }, [hasInProgress]);
+  }, [hasInProgress, refreshClaims]);
 
   return (
     <div className="app-shell">
@@ -115,18 +119,16 @@ export function App() {
         ) : null}
 
         {tab === "detail" && selectedClaimId ? (
-          <section className="panel">
-            <h2>{selectedClaimId}</h2>
-            <p className="muted">Claim detail view coming next.</p>
-          </section>
+          <ClaimDetailView
+            claimId={selectedClaimId}
+            onBack={() => {
+              setTab("queue");
+            }}
+            onClaimUpdated={refreshClaims}
+          />
         ) : null}
 
-        {tab === "instructions" ? (
-          <section className="panel">
-            <h2>Agent instructions</h2>
-            <p className="muted">Read-only instructions view coming next.</p>
-          </section>
-        ) : null}
+        {tab === "instructions" ? <InstructionsView /> : null}
       </main>
     </div>
   );

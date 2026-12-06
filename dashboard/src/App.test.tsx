@@ -53,6 +53,26 @@ function mockFetch(claims: ClaimSummary[] = SAMPLE_CLAIMS, healthOk = true) {
           json: () => Promise.resolve(claims),
         });
       }
+      if (input === "/api/instructions") {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              instructions: "Read the policy wording.",
+              payout_approval_limit: 1000,
+            }),
+        });
+      }
+      if (input === "/api/policy-wording") {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              version: "2026.1",
+              content: "Section 1: Trip Cancellation",
+            }),
+        });
+      }
       return Promise.resolve({ ok: false, status: 404 });
     }),
   );
@@ -80,11 +100,11 @@ describe("App", () => {
     expect(screen.getByText("CLM-1002")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "CLM-1002" }));
-    expect(screen.getByRole("heading", { name: "CLM-1002" })).toBeTruthy();
+    expect(await screen.findByText(/CLM-1002/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Agent instructions" }));
     expect(
-      screen.getByRole("heading", { name: "Agent instructions" }),
+      await screen.findByRole("heading", { name: "Agent instructions" }),
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Claims queue" }));

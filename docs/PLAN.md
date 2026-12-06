@@ -146,10 +146,10 @@ This plan delivers the UnderCover Travel Insurance claims pilot described in `do
 - Polling only when a claim is `in_progress` gives handlers a live view of what the agent is doing without unnecessary network traffic once a claim is settled.
 
 ### Success criteria
-- [ ] `npm run check:ts` passes (Prettier, ESLint, `tsc`, and Vitest with >= 80% coverage across `dashboard/`).
-- [ ] In the browser (checked with the Playwright MCP server), clicking `CLM-1001` displays the full story, 3 claimed items, supporting documents, policy details, and customer claim history.
-- [ ] In the browser (Playwright MCP server), a claim with recorded steps and a `waiting_for_sign_off` decision shows the step timeline and allows selecting a handler and clicking `Sign off and pay`, transitioning the claim to `Decided` and `Paid`.
-- [ ] In the browser (Playwright MCP server), the `Agent instructions` tab displays the instructions and policy wording read-only with no editable inputs.
+- [x] `npm run check:ts` passes (Prettier, ESLint, `tsc`, and Vitest with >= 80% coverage across `dashboard/`).
+- [x] In the browser (checked with the Playwright MCP server), clicking `CLM-1001` displays the full story, 3 claimed items, supporting documents, policy details, and customer claim history.
+- [x] In the browser (Playwright MCP server), a claim with recorded steps and a `waiting_for_sign_off` decision shows the step timeline and allows selecting a handler and clicking `Sign off and pay`, transitioning the claim to `Decided` and `Paid`.
+- [x] In the browser (Playwright MCP server), the `Agent instructions` tab displays the instructions and policy wording read-only with no editable inputs.
 
 ---
 
