@@ -122,9 +122,9 @@ This plan delivers the UnderCover Travel Insurance claims pilot described in `do
 - Building the queue and shared API layer first establishes clean navigation and styling before adding the detail and instructions views.
 
 ### Success criteria
-- [ ] `npm run check:ts` passes (Prettier, ESLint, `tsc`, and Vitest with >= 80% coverage across `dashboard/`).
-- [ ] In the browser (checked with the Playwright MCP server against `npm run dev`), the queue page shows all 25 claims in order, accurate status counts, US dollar formatting, and clean status filters.
-- [ ] In the browser (Playwright MCP server), both light mode (`#FFFFFF` / `#F5F5F5`) and dark mode (`#000000` / `#181818`) match `docs/BRAND.md` with no console errors.
+- [x] `npm run check:ts` passes (Prettier, ESLint, `tsc`, and Vitest with >= 80% coverage across `dashboard/`).
+- [x] In the browser (checked with the Playwright MCP server against `npm run dev`), the queue page shows all 25 claims in order, accurate status counts, US dollar formatting, and clean status filters.
+- [x] In the browser (Playwright MCP server), both light mode (`#FFFFFF` / `#F5F5F5`) and dark mode (`#000000` / `#181818`) match `docs/BRAND.md` with no console errors.
 
 ---
 
