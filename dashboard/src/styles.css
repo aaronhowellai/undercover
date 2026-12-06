@@ -98,18 +98,17 @@ select {
 .topbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 36px;
 }
 
 .brand-name {
-  font-size: calc(var(--nav-height) * 1.18);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 0.85;
-  text-box: trim-both cap alphabetic;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .nav-group {
