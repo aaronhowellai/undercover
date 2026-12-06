@@ -1,5 +1,7 @@
 """Pydantic models for the UnderCover backend API."""
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -132,3 +134,23 @@ class PolicyWordingResponse(BaseModel):
 class InstructionsResponse(BaseModel):
     instructions: str
     payout_approval_limit: float
+
+
+class StepRequest(BaseModel):
+    step_type: str
+    message: str
+
+
+class DecisionRequest(BaseModel):
+    decision: Literal["approve", "decline", "refer"]
+    payout: float
+    reason: str
+    policy_section: str
+
+
+class PayRequest(BaseModel):
+    amount: float
+
+
+class SignOffRequest(BaseModel):
+    handler_id: str

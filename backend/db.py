@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from backend.models import (
     ClaimSummary,
     CustomerAddress,
     CustomerResponse,
+    DecisionRequest,
     HandlerResponse,
     InstructionsResponse,
     PlanDetails,
@@ -393,3 +395,155 @@ def get_instructions() -> InstructionsResponse:
         instructions=get_setting("agent_instructions"),
         payout_approval_limit=float(get_setting("payout_approval_limit")),
     )
+
+
+def _utc_now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _claim_exists(conn: sqlite3.Connection, claim_id: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM claims WHERE claim_id = ?", (claim_id,)
+    ).fetchone()
+    return row is not None
+
+
+def _insert_step(
+    conn: sqlite3.Connection, claim_id: str, step_type: str, message: str
+) -> ClaimStep:
+    created_at = _utc_now()
+    cursor = conn.execute(
+        """INSERT INTO claim_steps (claim_id, step_type, message, created_at)
+        VALUES (?, ?, ?, ?)""",
+        (claim_id, step_type, message, created_at),
+    )
+    return ClaimStep(
+        id=int(cursor.lastrowid or 0),
+        claim_id=claim_id,
+        step_type=step_type,
+        message=message,
+        created_at=created_at,
+    )
+
+
+def start_claim(claim_id: str) -> ClaimDetail | None:
+    """Mark a claim as in progress and reset its step log."""
+    with connect() as conn:
+        if not _claim_exists(conn, claim_id):
+            return None
+        conn.execute("DELETE FROM claim_steps WHERE claim_id = ?", (claim_id,))
+        conn.execute(
+            """UPDATE claims
+            SET status = 'in_progress', decision = NULL, payout = NULL,
+                reason = NULL, policy_section = NULL, paid = 0,
+                paid_amount = NULL, signed_off_by = NULL, signed_off_at = NULL
+            WHERE claim_id = ?""",
+            (claim_id,),
+        )
+        _insert_step(conn, claim_id, "start", "Started reviewing claim")
+    return get_claim_detail(claim_id)
+
+
+def add_claim_step(claim_id: str, step_type: str, message: str) -> ClaimStep | None:
+    """Append a progress step for a claim."""
+    with connect() as conn:
+        if not _claim_exists(conn, claim_id):
+            return None
+        return _insert_step(conn, claim_id, step_type, message)
+
+
+def record_decision(claim_id: str, req: DecisionRequest) -> ClaimDetail | None:
+    """Record a claim decision and update the claim status."""
+    limit = float(get_setting("payout_approval_limit"))
+    payout = req.payout if req.decision == "approve" else 0.0
+    needs_sign_off = req.decision == "approve" and payout > limit
+    status = "waiting_for_sign_off" if needs_sign_off else "decided"
+    with connect() as conn:
+        if not _claim_exists(conn, claim_id):
+            return None
+        conn.execute(
+            """UPDATE claims
+            SET status = ?, decision = ?, payout = ?, reason = ?, policy_section = ?
+            WHERE claim_id = ?""",
+            (status, req.decision, payout, req.reason, req.policy_section, claim_id),
+        )
+        summary = f"Recorded decision: {req.decision}"
+        if req.decision == "approve":
+            summary = f"{summary} (${payout:,.2f})"
+        _insert_step(conn, claim_id, "decision", summary)
+    return get_claim_detail(claim_id)
+
+
+def pay_claim(claim_id: str, amount: float) -> tuple[ClaimDetail | None, str | None]:
+    """Pay an approved claim, blocking payouts above the limit until signed off."""
+    limit = float(get_setting("payout_approval_limit"))
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT decision, payout, signed_off_by FROM claims WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        if row is None:
+            return None, "not_found"
+        if amount <= 0:
+            return None, "invalid_amount"
+        if row["decision"] != "approve":
+            return None, "not_approved"
+        approved_payout = float(row["payout"]) if row["payout"] is not None else 0.0
+        over_limit = amount > limit or approved_payout > limit
+        if over_limit and row["signed_off_by"] is None:
+            _insert_step(
+                conn,
+                claim_id,
+                "guardrail",
+                f"Blocked payment of ${amount:,.2f}: handler sign-off required",
+            )
+            return None, "sign_off_required"
+        conn.execute(
+            """UPDATE claims
+            SET paid = 1, paid_amount = ?, status = 'decided'
+            WHERE claim_id = ?""",
+            (amount, claim_id),
+        )
+        _insert_step(conn, claim_id, "payment", f"Paid ${amount:,.2f}")
+    return get_claim_detail(claim_id), None
+
+
+def sign_off_claim(
+    claim_id: str, handler_id: str
+) -> tuple[ClaimDetail | None, str | None]:
+    """Sign off and pay an approved claim waiting for handler approval."""
+    with connect() as conn:
+        claim_row = conn.execute(
+            "SELECT status, decision, payout FROM claims WHERE claim_id = ?",
+            (claim_id,),
+        ).fetchone()
+        if claim_row is None:
+            return None, "not_found"
+        handler_row = conn.execute(
+            "SELECT name, can_approve_over_limit FROM handlers WHERE handler_id = ?",
+            (handler_id,),
+        ).fetchone()
+        if handler_row is None or not bool(handler_row["can_approve_over_limit"]):
+            return None, "invalid_handler"
+        if (
+            claim_row["status"] != "waiting_for_sign_off"
+            or claim_row["decision"] != "approve"
+            or claim_row["payout"] is None
+        ):
+            return None, "not_waiting_for_sign_off"
+        payout = float(claim_row["payout"])
+        conn.execute(
+            """UPDATE claims
+            SET signed_off_by = ?, signed_off_at = ?, paid = 1,
+                paid_amount = ?, status = 'decided'
+            WHERE claim_id = ?""",
+            (handler_id, _utc_now(), payout, claim_id),
+        )
+        handler_name = handler_row["name"]
+        _insert_step(
+            conn,
+            claim_id,
+            "sign_off",
+            f"Signed off by {handler_name} ({handler_id}) and paid ${payout:,.2f}",
+        )
+    return get_claim_detail(claim_id), None

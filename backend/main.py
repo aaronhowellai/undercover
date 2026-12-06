@@ -8,12 +8,17 @@ from fastapi import FastAPI, HTTPException
 from backend import db
 from backend.models import (
     ClaimDetail,
+    ClaimStep,
     ClaimSummary,
     CustomerResponse,
+    DecisionRequest,
     HandlerResponse,
     InstructionsResponse,
+    PayRequest,
     PolicyResponse,
     PolicyWordingResponse,
+    SignOffRequest,
+    StepRequest,
 )
 
 
@@ -89,3 +94,62 @@ def list_handlers() -> list[HandlerResponse]:
     """List all UnderCover claims handlers."""
     db.init_db()
     return db.list_handlers()
+
+
+@app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
+def start_claim(claim_id: str) -> ClaimDetail:
+    """Mark a claim as in progress and reset its activity log."""
+    db.init_db()
+    claim = db.start_claim(claim_id)
+    if claim is None:
+        raise HTTPException(status_code=404, detail=f"Claim {claim_id} not found")
+    return claim
+
+
+@app.post("/api/claims/{claim_id}/steps", operation_id="add_claim_step")
+def add_claim_step(claim_id: str, body: StepRequest) -> ClaimStep:
+    """Append a step-by-step progress event for a claim."""
+    db.init_db()
+    step = db.add_claim_step(claim_id, body.step_type, body.message)
+    if step is None:
+        raise HTTPException(status_code=404, detail=f"Claim {claim_id} not found")
+    return step
+
+
+@app.post("/api/claims/{claim_id}/decision", operation_id="record_decision")
+def record_decision(claim_id: str, body: DecisionRequest) -> ClaimDetail:
+    """Record the agent's decision, payout, reason and policy section."""
+    db.init_db()
+    claim = db.record_decision(claim_id, body)
+    if claim is None:
+        raise HTTPException(status_code=404, detail=f"Claim {claim_id} not found")
+    return claim
+
+
+@app.post("/api/claims/{claim_id}/pay", operation_id="pay_claim")
+def pay_claim(claim_id: str, body: PayRequest) -> ClaimDetail:
+    """Pay an approved claim if within limit or already signed off."""
+    db.init_db()
+    claim, error = db.pay_claim(claim_id, body.amount)
+    if error == "not_found":
+        raise HTTPException(status_code=404, detail=f"Claim {claim_id} not found")
+    if error == "sign_off_required":
+        raise HTTPException(
+            status_code=403,
+            detail="Payouts over $1,000 require handler sign-off before payment",
+        )
+    if error is not None or claim is None:
+        raise HTTPException(status_code=400, detail=f"Cannot pay claim: {error}")
+    return claim
+
+
+@app.post("/api/claims/{claim_id}/sign-off", operation_id="sign_off_claim")
+def sign_off_claim(claim_id: str, body: SignOffRequest) -> ClaimDetail:
+    """Sign off and pay an approved claim waiting for handler approval."""
+    db.init_db()
+    claim, error = db.sign_off_claim(claim_id, body.handler_id)
+    if error == "not_found":
+        raise HTTPException(status_code=404, detail=f"Claim {claim_id} not found")
+    if error is not None or claim is None:
+        raise HTTPException(status_code=400, detail=f"Cannot sign off claim: {error}")
+    return claim

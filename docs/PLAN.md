@@ -59,12 +59,12 @@ This plan delivers the UnderCover Travel Insurance claims pilot described in `do
 - Separating `record_decision` from `pay_claim` matches `docs/TECH_STACK.md` ("Paying a claim is a separate operation that takes the amount") and makes the approval-vs-payment boundary explicit in both the API and the audit trail.
 
 ### Success criteria
-- [ ] `uv run pytest backend/` passes with >= 80% coverage across `backend/`.
-- [ ] `uv run ruff format --check && uv run ruff check && pyright` pass with zero errors.
-- [ ] Calling `POST /api/claims/CLM-1001/start`, `POST /api/claims/CLM-1001/steps`, `POST /api/claims/CLM-1001/decision` (`approve`, `420.0`), and `POST /api/claims/CLM-1001/pay` (`420.0`) results in `status: "decided"`, `paid: true`, `paid_amount: 420.0`, and persisted steps in `GET /api/claims/CLM-1001`.
-- [ ] Calling `POST /api/claims/CLM-1002/decision` (`approve`, `1500.0`) sets `status: "waiting_for_sign_off"` and `paid: false`.
-- [ ] Calling `POST /api/claims/CLM-1002/pay` (`1500.0`) before sign-off returns `403` and leaves `paid: false`.
-- [ ] Calling `POST /api/claims/CLM-1002/sign-off` (`handler_id: "HND-01"`) succeeds, sets `signed_off_by: "HND-01"`, `paid: true`, `paid_amount: 1500.0`, and `status: "decided"`.
+- [x] `uv run pytest backend/` passes with >= 80% coverage across `backend/`.
+- [x] `uv run ruff format --check && uv run ruff check && pyright` pass with zero errors.
+- [x] Calling `POST /api/claims/CLM-1001/start`, `POST /api/claims/CLM-1001/steps`, `POST /api/claims/CLM-1001/decision` (`approve`, `420.0`), and `POST /api/claims/CLM-1001/pay` (`420.0`) results in `status: "decided"`, `paid: true`, `paid_amount: 420.0`, and persisted steps in `GET /api/claims/CLM-1001`.
+- [x] Calling `POST /api/claims/CLM-1002/decision` (`approve`, `1500.0`) sets `status: "waiting_for_sign_off"` and `paid: false`.
+- [x] Calling `POST /api/claims/CLM-1002/pay` (`1500.0`) before sign-off returns `403` and leaves `paid: false`.
+- [x] Calling `POST /api/claims/CLM-1002/sign-off` (`handler_id: "HND-01"`) succeeds, sets `signed_off_by: "HND-01"`, `paid: true`, `paid_amount: 1500.0`, and `status: "decided"`.
 
 ---
 
