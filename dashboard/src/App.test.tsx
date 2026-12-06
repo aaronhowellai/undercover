@@ -8,6 +8,7 @@ const SAMPLE_CLAIMS: ClaimSummary[] = [
     claim_id: "CLM-1001",
     policy_id: "POL-2001",
     customer_id: "CUS-3001",
+    customer_name: "Maya Patel",
     claim_type: "trip_delay",
     submitted_on: "2026-06-24",
     incident_date: "2026-06-18",
@@ -25,6 +26,7 @@ const SAMPLE_CLAIMS: ClaimSummary[] = [
     claim_id: "CLM-1002",
     policy_id: "POL-2002",
     customer_id: "CUS-3002",
+    customer_name: "Tom Becker",
     claim_type: "trip_cancellation",
     submitted_on: "2026-06-25",
     incident_date: "2026-06-20",
@@ -86,6 +88,8 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText("CLM-1001")).toBeTruthy();
+    expect(screen.getByText("Maya Patel")).toBeTruthy();
+    expect(screen.getByText("Tom Becker")).toBeTruthy();
     expect(screen.getByText("$420.00")).toBeTruthy();
     expect(screen.getByText("2026-06-24")).toBeTruthy();
     expect(screen.getByText("2026-06-25")).toBeTruthy();

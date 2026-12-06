@@ -254,6 +254,7 @@ def _row_to_claim_summary(row: sqlite3.Row) -> ClaimSummary:
         claim_id=row["claim_id"],
         policy_id=row["policy_id"],
         customer_id=row["customer_id"],
+        customer_name=row["customer_name"],
         claim_type=row["claim_type"],
         submitted_on=row["submitted_on"],
         incident_date=row["incident_date"],
@@ -274,7 +275,12 @@ def _row_to_claim_summary(row: sqlite3.Row) -> ClaimSummary:
 def list_claims() -> list[ClaimSummary]:
     """Return all claims in queue order."""
     with connect() as conn:
-        rows = conn.execute("SELECT * FROM claims ORDER BY queue_order ASC").fetchall()
+        rows = conn.execute(
+            """SELECT claims.*, customers.name AS customer_name
+            FROM claims
+            JOIN customers ON customers.customer_id = claims.customer_id
+            ORDER BY claims.queue_order ASC"""
+        ).fetchall()
     return [_row_to_claim_summary(row) for row in rows]
 
 
@@ -352,7 +358,11 @@ def get_claim_detail(claim_id: str) -> ClaimDetail | None:
     """Return a full claim with linked policy, customer and steps."""
     with connect() as conn:
         row = conn.execute(
-            "SELECT * FROM claims WHERE claim_id = ?", (claim_id,)
+            """SELECT claims.*, customers.name AS customer_name
+            FROM claims
+            JOIN customers ON customers.customer_id = claims.customer_id
+            WHERE claims.claim_id = ?""",
+            (claim_id,),
         ).fetchone()
     if row is None:
         return None

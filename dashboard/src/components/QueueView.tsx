@@ -72,6 +72,7 @@ export function QueueView({
             <thead>
               <tr>
                 <th>Claim</th>
+                <th>Customer</th>
                 <th>Summary</th>
                 <th>Type</th>
                 <th>Claimed</th>
@@ -95,6 +96,7 @@ export function QueueView({
                       {claim.claim_id}
                     </button>
                   </td>
+                  <td className="customer-cell">{claim.customer_name}</td>
                   <td>{claim.summary}</td>
                   <td className="muted">{formatClaimType(claim.claim_type)}</td>
                   <td className="mono">{formatMoney(claim.amount_claimed)}</td>

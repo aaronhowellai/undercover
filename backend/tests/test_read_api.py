@@ -22,6 +22,7 @@ def test_list_claims_seeded_in_queue_order(client: TestClient) -> None:
     claims = response.json()
     assert len(claims) == 25
     assert claims[0]["claim_id"] == "CLM-1001"
+    assert claims[0]["customer_name"] == "Maya Patel"
     assert all(claim["status"] == "waiting" for claim in claims)
 
 

@@ -7,6 +7,7 @@ const SAMPLE_CLAIM: ClaimDetail = {
   claim_id: "CLM-1002",
   policy_id: "POL-2002",
   customer_id: "CUS-3002",
+  customer_name: "Tom Becker",
   claim_type: "trip_cancellation",
   submitted_on: "2026-06-25",
   incident_date: "2026-06-20",

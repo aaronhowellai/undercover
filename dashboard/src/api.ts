@@ -5,6 +5,7 @@ export interface ClaimSummary {
   claim_id: string;
   policy_id: string;
   customer_id: string;
+  customer_name: string;
   claim_type: string;
   submitted_on: string;
   incident_date: string;

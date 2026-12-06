@@ -92,6 +92,7 @@ class ClaimSummary(BaseModel):
     claim_id: str
     policy_id: str
     customer_id: str
+    customer_name: str
     claim_type: str
     submitted_on: str
     incident_date: str
