@@ -4,33 +4,34 @@
 
 From Google Fonts:
 
-- **Headings and body**: Instrument Sans
-- **Accent (a tagline or a quote)**: Instrument Serif
+- **Headings and body**: Inter (weight 500 with tight negative tracking for headings, weight 400 for body)
+- **Accent (a tagline or a quote)**: Newsreader
 - **Code, numbers and identifiers**: JetBrains Mono
 
 ## Colors
 
-- **Primary**: Sea Green `#06D6A0`, Midnight text
-- **Secondary**: Marigold `#FFC145`, Midnight text
-- **Tertiary**: Coral `#F78C6B`, Midnight text
-- **Information**: Cerulean `#118AB2`, white text
-- **Highlight or alert**: Raspberry `#EF476F`, white text
-- **Ink on light backgrounds**: Midnight `#073B4C`
-- **Ink on dark backgrounds**: Sea Mist `#CDD8DB`
+- **Primary**: Obsidian `#000000`, white text (inverts to `#FFFFFF`, black text in dark mode)
+- **Secondary**: OpenAI Blue `#2C67C5`, white text
+- **Tertiary**: Warm Amber `#F6C543`, black text
+- **Information**: OpenAI Green `#53B559`, black text
+- **Highlight or alert**: Signal Red `#DE282F`, white text
+- **Ink on light backgrounds**: Black `#000000` (muted `#5D5D5D`)
+- **Ink on dark backgrounds**: White `#FFFFFF` (muted `#AFAFAF`)
 
-Use Sea Green, Marigold and Coral when three things sit side by side, such as a claim's states or chart series. Add Cerulean fourth and Raspberry fifth.
+Keep navigation, chrome and primary actions monochrome. Use OpenAI Blue, Warm Amber and OpenAI Green when three things sit side by side, such as a claim's states or chart series. Add OpenAI Orange (`#EE7C37`, black text) fourth and Signal Red fifth.
 
 ## Surfaces
 
-- **Light mode**: page background `#F0F4F5`, white panels and cards
-- **Dark mode**: page background `#04232E`, black panels and cards
+- **Light mode**: page background `#FFFFFF`, neutral `#F5F5F5` panels and cards
+- **Dark mode**: page background `#000000`, charcoal `#181818` panels and cards
 
-Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body text on light backgrounds and lighten them on dark ones.
+Panels have clean rounded corners (`6px`–`8px`, with full pills for buttons and status tags) and no outline or drop shadow. Warm Amber and OpenAI Green are too bright for small text on light backgrounds, so darken them (`#95611F` and `#2C6732`) on light backgrounds and lighten them (`#FAE598` and `#9FDDB1`) on dark ones.
 
 ## Avoid
 
+- Colored or tinted page backgrounds, heavy drop shadows and gradient fills
 - Borders on one edge of a panel, and thin lines across the top of the page
-- Heavy use of gradient fills
+- Decorative color in UI chrome; reserve color strictly for status, alerts and data series
 
 ## Tone
 
